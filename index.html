@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>미니 플래시카드</title>
+<style>
+  :root {
+    --bg: #f5f6fa;
+    --surface: #ffffff;
+    --text: #1f2430;
+    --text-muted: #6b7280;
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --danger: #ef4444;
+    --danger-hover: #dc2626;
+    --border: #e5e7eb;
+    --shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    --shadow-hover: 0 6px 16px rgba(0, 0, 0, 0.1);
+    --front-bg: linear-gradient(135deg, #6366f1, #818cf8);
+    --back-bg: linear-gradient(135deg, #10b981, #34d399);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 20px 80px;
+  }
+
+  header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 0 0 4px;
+  }
+
+  header p {
+    margin: 0 0 24px;
+    color: var(--text-muted);
+    font-size: 14px;
+  }
+
+  .add-form {
+    display: flex;
+    gap: 12px;
+    background: var(--surface);
+    padding: 16px;
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+
+  .add-form .field {
+    flex: 1 1 200px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .add-form label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .add-form input {
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  .add-form input:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+  }
+
+  .add-form button {
+    align-self: flex-end;
+    padding: 10px 22px;
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease;
+    height: 40px;
+  }
+
+  .add-form button:hover {
+    background: var(--primary-hover);
+  }
+
+  .empty-state {
+    text-align: center;
+    color: var(--text-muted);
+    padding: 60px 20px;
+    font-size: 14px;
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 20px;
+  }
+
+  .card {
+    perspective: 1000px;
+    height: 160px;
+    position: relative;
+  }
+
+  .card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    rotate: y 0deg;
+    transition: rotate 0.7s linear(0, 0.06 4.2%, 0.202 8.3%, 0.38 12.5%, 0.561 16.7%, 0.723 20.8%, 0.856 25%, 0.955 29.2%, 1.023 33.3%, 1.062 37.5%, 1.081 41.7%, 1.083 45.8%, 1.075 50%, 1.062 54.2%, 1.047 58.3%, 1.032 62.5%, 1.019 66.7%, 1.009 70.8%, 1.002 75%, 0.997 79.2%, 0.994 83.3%, 0.993 87.5%, 0.993 91.7%, 0.994 95.8%, 1);
+    transform-style: preserve-3d;
+    cursor: pointer;
+  }
+
+  .card.flipped .card-inner {
+    rotate: y 180deg;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card-inner {
+      transition-duration: 0.01ms;
+    }
+  }
+
+  .card-face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+    border-radius: 14px;
+    backface-visibility: hidden;
+    box-shadow: var(--shadow);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+    word-break: break-word;
+    transition: box-shadow 0.2s ease;
+  }
+
+  .card:hover .card-face {
+    box-shadow: var(--shadow-hover);
+  }
+
+  .card-face.front {
+    background: var(--front-bg);
+  }
+
+  .card-face.back {
+    background: var(--back-bg);
+    transform: rotateY(180deg);
+  }
+
+  .card-face .tag {
+    position: absolute;
+    top: 10px;
+    left: 14px;
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    opacity: 0.85;
+    font-weight: 700;
+  }
+
+  .delete-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+    color: #fff;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease, transform 0.15s ease;
+    z-index: 2;
+  }
+
+  .delete-btn:hover {
+    background: var(--danger);
+    transform: scale(1.1);
+  }
+
+  @media (max-width: 480px) {
+    .add-form { flex-direction: column; }
+    .add-form button { align-self: stretch; }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>미니 플래시카드</h1>
+      <p>앞면과 뒷면을 입력해 카드를 만들고, 클릭해서 뒤집어 보세요.</p>
+    </header>
+
+    <form class="add-form" id="addForm">
+      <div class="field">
+        <label for="frontInput">앞면 (질문)</label>
+        <input type="text" id="frontInput" placeholder="예: 대한민국의 수도는?" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="backInput">뒷면 (정답)</label>
+        <input type="text" id="backInput" placeholder="예: 서울" autocomplete="off">
+      </div>
+      <button type="submit">추가</button>
+    </form>
+
+    <div id="cardGrid" class="card-grid"></div>
+    <div id="emptyState" class="empty-state" style="display:none;">아직 카드가 없어요. 위에서 첫 카드를 추가해보세요!</div>
+  </div>
+
+<script>
+  const STORAGE_KEY = "flashcards";
+
+  const form = document.getElementById("addForm");
+  const frontInput = document.getElementById("frontInput");
+  const backInput = document.getElementById("backInput");
+  const cardGrid = document.getElementById("cardGrid");
+  const emptyState = document.getElementById("emptyState");
+
+  let cards = loadCards();
+
+  function loadCards() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveCards() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
+  }
+
+  function render() {
+    cardGrid.innerHTML = "";
+    emptyState.style.display = cards.length === 0 ? "block" : "none";
+
+    cards.forEach((card) => {
+      const cardEl = document.createElement("div");
+      cardEl.className = "card";
+      cardEl.dataset.id = card.id;
+
+      cardEl.innerHTML = `
+        <div class="card-inner">
+          <div class="card-face front">
+            <span class="tag">Q</span>
+            <span>${escapeHtml(card.front)}</span>
+          </div>
+          <div class="card-face back">
+            <span class="tag">A</span>
+            <span>${escapeHtml(card.back)}</span>
+          </div>
+        </div>
+        <button class="delete-btn" title="삭제" aria-label="카드 삭제">✕</button>
+      `;
+
+      cardEl.querySelector(".card-inner").addEventListener("click", () => {
+        cardEl.classList.toggle("flipped");
+      });
+
+      cardEl.querySelector(".delete-btn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        cards = cards.filter((c) => c.id !== card.id);
+        saveCards();
+        render();
+      });
+
+      cardGrid.appendChild(cardEl);
+    });
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const front = frontInput.value.trim();
+    const back = backInput.value.trim();
+    if (!front || !back) return;
+
+    cards.push({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+      front,
+      back,
+    });
+
+    saveCards();
+    render();
+
+    frontInput.value = "";
+    backInput.value = "";
+    frontInput.focus();
+  });
+
+  render();
+</script>
+</body>
+</html>
